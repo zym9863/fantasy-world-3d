@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>玄幻世界 - 3D探索</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Bai+Jamjuree:wght@400;500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #6d28d9;
+      --primary-light: #8b5cf6;
+      --primary-dark: #4c1d95;
+      --accent-color: #f59e0b;
+      --accent-light: #fbbf24;
+      --accent-dark: #d97706;
+      --bg-dark: #0f172a;
+      --bg-light: #1e293b;
+      --text-light: #f8fafc;
+      --text-dim: #cbd5e1;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: 'Bai Jamjuree', 'Microsoft YaHei', sans-serif;
+      color: var(--text-light);
+      background: var(--bg-dark);
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(109, 40, 217, 0.4) 0%, rgba(15, 23, 42, 0.95) 70%);
+      animation: pulseBackground 8s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes pulseBackground {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
+    #app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #4c1d95 0%, #0F172A 70%);
+    }
+
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-light);
+      z-index: 100;
+      transition: all 1s ease-in-out;
+    }
+
+    .loading-screen::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZ3JhZCIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNTAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAuMSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiIGZpbGw9InVybCgjZ3JhZCkiLz48L3N2Zz4=');
+      animation: rotate 20s linear infinite;
+      opacity: 0.1;
+      z-index: -1;
+    }
+
+    @keyframes rotate {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .loading-icon {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 1rem;
+      animation: spin 2s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-screen h1 {
+      font-size: 3rem;
+      margin-bottom: 2rem;
+      color: var(--accent-color);
+      text-shadow: 0 0 10px rgba(245, 166, 35, 0.7);
+      font-family: 'ZCOOL XiaoWei', serif;
+    }
+
+    .loading-bar {
+      width: 300px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 2rem 0;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2),
+                 0 0 10px rgba(var(--accent-color), 0.3);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      position: relative;
+    }
+
+    .loading-progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-color), var(--accent-light), var(--accent-color));
+      background-size: 200% 100%;
+      width: 0%;
+      transition: width 0.3s ease-out;
+      animation: gradientMove 2s linear infinite;
+      box-shadow: 0 0 15px rgba(245, 166, 35, 0.5);
+      border-radius: 10px;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .loading-text {
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .ui-container {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: var(--text-light);
+      z-index: 10;
+      pointer-events: none;
+      padding: 20px;
+      background: rgba(76, 29, 149, 0.15);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transform: translateY(-10px);
+      animation: floatUI 6s ease-in-out infinite;
+      max-width: 320px;
+    }
+
+    @keyframes floatUI {
+      0%, 100% { transform: translateY(-10px); }
+      50% { transform: translateY(0px); }
+    }
+
+    .ui-title {
+      font-size: 28px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(120deg, var(--accent-color), var(--accent-light));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      animation: glowText 3s ease-in-out infinite;
+      font-family: 'ZCOOL XiaoWei', serif;
+      display: flex;
+      align-items: center;
+    }
+
+    .ui-title-icon {
+      margin-right: 10px;
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.5));
+    }
+
+    @keyframes glowText {
+      0%, 100% { text-shadow: 0 0 15px rgba(245, 158, 11, 0.5); }
+      50% { text-shadow: 0 0 25px rgba(245, 158, 11, 0.8); }
+    }
+
+    .ui-subtitle {
+      font-size: 16px;
+      opacity: 0.9;
+      text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+    }
+
+    .ui-subtitle-icon {
+      margin-right: 8px;
+      width: 18px;
+      height: 18px;
+      opacity: 0.8;
+    }
+
+    .controls-hint {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--text-light);
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.9;
+      text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+      z-index: 10;
+      padding: 12px 24px;
+      background: rgba(76, 29, 149, 0.15);
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .controls-hint:hover {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      background: rgba(76, 29, 149, 0.25);
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      margin: 0 5px;
+    }
+
+    .control-icon {
+      width: 20px;
+      height: 20px;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <canvas id="particles-canvas"></canvas>
+
+  <div class="loading-screen" id="loading-screen">
+    <img src="/icons/loading.svg" class="loading-icon" alt="Loading">
+    <h1>玄幻世界</h1>
+    <div class="loading-bar">
+      <div class="loading-progress" id="loading-progress"></div>
+    </div>
+    <div id="loading-text" class="loading-text">正在加载资源...</div>
+  </div>
+
+  <div class="ui-container">
+    <div class="ui-title">
+      <img src="/icons/magic.svg" class="ui-title-icon" alt="Magic">
+      玄幻世界
+    </div>
+    <div class="ui-subtitle">
+      <img src="/icons/compass.svg" class="ui-subtitle-icon" alt="Compass">
+      探索神秘的3D世界
+    </div>
+  </div>
+
+  <div class="controls-hint">
+    <div class="control-item">
+      <img src="/icons/keyboard.svg" class="control-icon" alt="Keyboard">
+      <span>WASD 移动</span>
+    </div>
+    <div class="control-item">
+      <img src="/icons/mouse.svg" class="control-icon" alt="Mouse">
+      <span>鼠标控制视角</span>
+    </div>
+    <div class="control-item">
+      <img src="/icons/jump.svg" class="control-icon" alt="Jump">
+      <span>空格跳跃</span>
+    </div>
+  </div>
+
+  <script src="/particles.js"></script>
+  <script type="module" src="/src/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize particles
+      const canvas = document.getElementById('particles-canvas');
+      new Particle(canvas, {
+        count: 80,
+        color: '#8b5cf6',
+        size: { min: 1, max: 3 },
+        speed: { min: 0.05, max: 0.2 },
+        opacity: { min: 0.1, max: 0.5 },
+        connectionDistance: 150,
+        connectionOpacity: 0.2
+      });
+    });
+  </script>
+</body>
+</html>
